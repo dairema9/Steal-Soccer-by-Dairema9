@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0c14">
+    <meta name="description" content="Steal Soccer: fútbol 2D caótico para 1 o 2 jugadores, con torneo, potenciadores y mando.">
+    <title>Steal Soccer</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚽%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <noscript>Activa JavaScript para jugar a Steal Soccer.</noscript>
+
+    <div id="juego">
+        <header id="hud">
+            <div class="equipo rojo"><b id="nomRojo">ROJO</b><em id="golesRojo">0</em></div>
+            <div id="centro">
+                <div id="reloj"><span id="tiempo">2:00</span></div>
+                <span id="chipModo">🤖 Medio</span>
+            </div>
+            <div class="equipo azul"><em id="golesAzul">0</em><b id="nomAzul">AZUL</b></div>
+            <div class="botones">
+                <button id="btnSnd" title="Volumen (M)">🔊</button>
+                <button id="btnFS" title="Pantalla completa (F)">⛶</button>
+                <button id="btnPausa" title="Pausa (P / Esc)">⏸</button>
+            </div>
+        </header>
+
+        <div id="pantalla">
+            <canvas id="campo" width="1280" height="720"></canvas>
+
+            <div id="tactil">
+                <div id="zonaMov"><div id="joy"><div id="joyKnob"></div></div></div>
+                <button class="tbtn" id="tCorre">⚡</button>
+                <button class="tbtn" id="tDisp">⚽</button>
+            </div>
+
+            <div id="pausa" class="oculto">
+                <h3>PAUSA</h3>
+                <button id="btnContinuar">▶ Continuar</button>
+                <button id="btnReiniciar">↺ Reiniciar</button>
+                <button id="btnSalir">☰ Menú</button>
+            </div>
+
+            <div id="menu">
+                <div class="principal">
+                    <div class="logo">
+                        <h2>Steal Soccer</h2>
+                        <p class="lema"></p>
+                    </div>
+
+                    <div class="grupo cartas" id="modos">
+                        <button data-v="1v1"><span class="ico">👥</span><b>1 vs 1</b><small>Dos jugadores</small></button>
+                        <button data-v="bot"><span class="ico">🤖</span><b>1 vs Bot</b><small>Contra la IA</small></button>
+                        <button data-v="torneo"><span class="ico">🏆</span><b>Torneo</b><small>4 rondas</small></button>
+                    </div>
+
+                    <div class="panel">
+                        <div class="fila">
+                            <label>Equipo</label>
+                            <div class="grupo" id="equipos">
+                                <button data-v="solo">Solo</button>
+                                <button data-v="equipo">Con equipo</button>
+                            </div>
+                        </div>
+                        <div class="fila" id="filaDif">
+                            <label>Dificultad</label>
+                            <div class="grupo" id="dificultad">
+                                <button data-v="facil">Fácil</button>
+                                <button data-v="medio">Medio</button>
+                                <button data-v="dificil">Difícil</button>
+                                <button data-v="experto">Experto</button>
+                            </div>
+                        </div>
+                        <div class="fila">
+                            <label>Habilidades</label>
+                            <div class="grupo" id="habilidades">
+                                <button data-v="si">Con</button>
+                                <button data-v="no">Sin</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="acciones">
+                        <button id="btnJugar">▶ JUGAR</button>
+                        <button id="btnAyuda">❔ Cómo jugar</button>
+                    </div>
+                </div>
+
+                <div class="ayudaPanel">
+                    <div class="grupo" id="tabs">
+                        <button data-v="controles">🎮 Controles</button>
+                        <button data-v="habilidades">✨ Habilidades</button>
+                        <button data-v="reglas">📖 Reglas</button>
+                        <button data-v="teclas">⚙ Teclas</button>
+                    </div>
+
+                    <div class="contenido">
+                        <section class="tab sel" id="tab-controles"></section>
+
+                        <section class="tab" id="tab-habilidades">
+                            <div class="bloque"><h3>⚡ Velocidad</h3><p>Corres mucho más rápido (8 s).</p></div>
+                            <div class="bloque"><h3>🔍 Gigante</h3><p>Tu jugador crece y es más difícil de esquivar (8 s).</p></div>
+                            <div class="bloque"><h3>💥 Tiro fuerte</h3><p>Tus disparos salen con más potencia (10 s).</p></div>
+                            <div class="bloque"><h3>🧲 Imán</h3><p>El balón se te pega desde más lejos (9 s).</p></div>
+                            <div class="bloque"><h3>❄️ Hielo</h3><p>Congela al rival 2,5 s: no puede moverse ni disparar.</p></div>
+                            <div class="bloque"><h3>🧤 Portero gigante</h3><p>Tu portero se hace enorme (10 s). Solo con equipo.</p></div>
+                            <div class="bloque"><h3>🛡️ Escudo</h3><p>Nadie te quita el balón ni te afectan los poderes del rival (7 s).</p></div>
+                            <div class="bloque"><h3>🔋 Energía</h3><p>Esprint infinito y barra llena (6 s).</p></div>
+                            <div class="bloque"><h3>🐌 Lento</h3><p>Ralentiza al rival (5 s).</p></div>
+                            <div class="bloque"><h3>🔀 Invertir</h3><p>Los controles del rival van al revés (4,5 s).</p></div>
+                            <div class="bloque"><p>Aparecen cada 5-10 s y duran 9 s en el campo: se los lleva quien los toque primero. Los activos se ven arriba, con su tiempo restante. Puedes quitarlos en el menú (Habilidades: Sin).</p></div>
+                        </section>
+
+                        <section class="tab" id="tab-reglas">
+                            <div class="bloque"><h3>Partido</h3><p>Dura 2 minutos. Si hay empate, gol de oro: gana quien marque primero.</p></div>
+                            <div class="bloque"><h3>Controlar el balón</h3><p>Acércate sin ir demasiado rápido y se pega a tu pie. Si llega muy fuerte, rebota.</p></div>
+                            <div class="bloque"><h3>Disparar</h3><p>Solo con el balón controlado. Mantén el botón: la barra bajo tu jugador marca la fuerza. En teclado, móvil y mando el tiro se corrige un poco hacia la portería si pasas rozando el palo.</p></div>
+                            <div class="bloque"><h3>Efecto</h3><p>Dispara mientras te mueves de lado: el balón sale desviado y se curva de vuelta.</p></div>
+                            <div class="bloque"><h3>Esprint</h3><p>Gasta la barra de energía (arriba del campo) y se recarga sola. Si se agota, espera a recuperar un poco.</p></div>
+                            <div class="bloque"><h3>Robar</h3><p>Toca el balón del rival para quitárselo. Si te tocan 1,5 s seguidos mientras lo llevas, lo sueltas (el anillo rojo te avisa).</p></div>
+                            <div class="bloque"><h3>Gol</h3><p>Cuenta cuando el balón cruza entera la línea por la portería, no por fuera de los palos.</p></div>
+                            <div class="bloque"><h3>🏆 Torneo</h3><p>Cuatro rondas contra el bot (Octavos, Cuartos, Semifinal y Final), cada rival más duro y con su color. Si pierdes, empiezas con un cuadro nuevo. Se guardan tus copas.</p></div>
+                            <div class="bloque"><h3>Solo / Con equipo</h3><p>Solo: campo y porterías más pequeños, sin porteros ni compañeros. Con equipo: porteros y 5 compañeros despistados por equipo, que también te quitan el balón.</p></div>
+                        </section>
+
+                        <section class="tab" id="tab-teclas"></section>
+                    </div>
+
+                    <button id="btnVolver">← Volver</button>
+                </div>
+
+                <p class="record" id="record"></p>
+                <p class="creditos">Designed by Dairema9</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="girar">↻ Gira el móvil en horizontal</div>
+    <script src="script.js"></script>
+</body>
+</html>
